@@ -1,0 +1,516 @@
+/* ========== Steins;Gate / 赛博特效层 ========== */
+
+:root {
+  --worldline-h: 28px;
+  --neon: #00ffc8;
+  --neon-pink: #ff2d95;
+  --neon-amber: #ffb347;
+  --holo-glow: 0 0 12px rgba(0, 255, 200, 0.35), 0 0 28px rgba(255, 45, 149, 0.15);
+  --header-h: calc(72px + var(--worldline-h));
+}
+
+[data-theme='dark'] {
+  --neon: #3effd2;
+  --neon-pink: #ff4db8;
+  --neon-amber: #ffc56e;
+}
+
+/* 有精确指针时启用自定义光标 */
+@media (hover: hover) and (pointer: fine) {
+  body.has-custom-cursor,
+  body.has-custom-cursor * {
+    cursor: none !important;
+  }
+}
+
+/* ---------- 世界线变动率条 ---------- */
+.worldline-bar {
+  position: relative;
+  height: var(--worldline-h);
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.88), rgba(10, 24, 28, 0.92), rgba(0, 0, 0, 0.88));
+  color: var(--neon);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(0, 255, 200, 0.35);
+  z-index: 110;
+}
+
+.worldline-bar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0, 255, 200, 0.04) 2px,
+    rgba(0, 255, 200, 0.04) 3px
+  );
+  pointer-events: none;
+  animation: scanlinesMove 4s linear infinite;
+}
+
+.worldline-scan {
+  position: absolute;
+  top: 0;
+  left: -30%;
+  width: 30%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(0, 255, 200, 0.22), transparent);
+  animation: worldlineSweep 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.worldline-inner {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  width: min(100% - 2.5rem, var(--max));
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.worldline-label {
+  color: rgba(0, 255, 200, 0.75);
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.worldline-label::before {
+  content: '▶ ';
+  opacity: 0.7;
+}
+
+.worldline-meter {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.15rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  text-shadow: 0 0 8px rgba(0, 255, 200, 0.65);
+  transition: transform 0.15s ease, color 0.15s ease;
+}
+
+.worldline-meter.is-jumping {
+  color: var(--neon-pink);
+  transform: scale(1.08) translateY(-1px);
+  text-shadow: 0 0 10px rgba(255, 45, 149, 0.8);
+}
+
+.worldline-digits {
+  display: inline-block;
+  min-width: 6.2ch;
+  font-variant-numeric: tabular-nums;
+}
+
+.worldline-status {
+  opacity: 0.55;
+  font-size: 0.65rem;
+}
+
+.site-header {
+  height: auto;
+  top: 0;
+}
+
+.site-header .nav {
+  height: 72px;
+}
+
+/* ---------- 粒子画布 ---------- */
+#particle-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+[data-theme='light'] #particle-canvas {
+  opacity: 0.35;
+}
+
+main,
+.site-footer {
+  position: relative;
+  z-index: 1;
+}
+
+.site-header {
+  position: sticky;
+  z-index: 100;
+}
+
+/* ---------- 打字机 ---------- */
+.typewriter-caret::after {
+  content: '▍
+  display: inline-block;
+  margin-left: 2px;
+  color: var(--neon);
+  animation: caretBlink 0.8s steps(1) infinite;
+  text-shadow: 0 0 6px var(--neon);
+}
+
+.typewriter-done.typewriter-caret::after {
+  animation: none;
+  opacity: 0;
+}
+
+@keyframes caretBlink {
+  0%, 45% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+/* ---------- 视差 ---------- */
+.parallax-layer {
+  will-change: transform;
+  transition: transform 0.1s linear;
+}
+
+/* ---------- 全息投影卡片 ---------- */
+.project.hologram {
+  position: relative;
+  background: linear-gradient(145deg, var(--bg-elevated), var(--bg-muted));
+  border: 1px solid transparent;
+  transform-style: preserve-3d;
+  perspective: 800px;
+  overflow: visible;
+  transition: box-shadow 0.3s, border-color 0.3s;
+}
+
+.project.hologram .project-cover {
+  overflow: hidden;
+  border-radius: 0;
+}
+
+.project.hologram::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    120deg,
+    var(--neon),
+    var(--neon-pink),
+    var(--neon-amber),
+    var(--neon),
+    var(--neon-pink)
+  );
+  background-size: 300% 300%;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: holoBorder 6s linear infinite;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.project.hologram::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    125deg,
+    transparent 30%,
+    rgba(0, 255, 200, 0.08) 45%,
+    rgba(255, 45, 149, 0.1) 55%,
+    transparent 70%
+  );
+  background-size: 200% 200%;
+  opacity: 0;
+  transition: opacity 0.35s;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.project.hologram:hover {
+  box-shadow: var(--holo-glow);
+  border-color: transparent;
+  transform: none;
+}
+
+.project.hologram:hover::after {
+  opacity: 1;
+  animation: holoSheen 1.8s ease infinite;
+}
+
+.project.hologram .project-cover {
+  box-shadow: inset 0 0 40px rgba(0, 255, 200, 0.15);
+}
+
+.project.hologram .project-body {
+  position: relative;
+  z-index: 1;
+}
+
+.project.hologram .project-links a {
+  text-shadow: 0 0 8px rgba(0, 255, 200, 0.35);
+}
+
+@keyframes holoBorder {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+@keyframes holoSheen {
+  0% { background-position: 100% 0%; }
+  100% { background-position: 0% 100%; }
+}
+
+@keyframes worldlineSweep {
+  0% { left: -30%; }
+  100% { left: 110%; }
+}
+
+@keyframes scanlinesMove {
+  from { background-position-y: 0; }
+  to { background-position-y: 12px; }
+}
+
+/* ---------- 自定义光标 ---------- */
+.cursor-root {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10000;
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cursor-root {
+    display: block;
+  }
+}
+
+.cursor-cross {
+  position: fixed;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  border: 1px solid var(--neon);
+  border-radius: 50%;
+  box-shadow: 0 0 8px rgba(0, 255, 200, 0.45);
+  transition: width 0.15s, height 0.15s, margin 0.15s, border-color 0.15s;
+  will-change: transform;
+}
+
+.cursor-cross::before,
+.cursor-cross::after {
+  content: '';
+  position: absolute;
+  background: var(--neon);
+  box-shadow: 0 0 4px var(--neon);
+}
+
+.cursor-cross::before {
+  left: 50%;
+  top: -4px;
+  bottom: -4px;
+  width: 1px;
+  transform: translateX(-50%);
+}
+
+.cursor-cross::after {
+  top: 50%;
+  left: -4px;
+  right: -4px;
+  height: 1px;
+  transform: translateY(-50%);
+}
+
+.cursor-cross.is-hover {
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border-color: var(--neon-pink);
+}
+
+.cursor-dot {
+  position: fixed;
+  width: 3px;
+  height: 3px;
+  margin: -1.5px 0 0 -1.5px;
+  background: var(--neon-pink);
+  border-radius: 50%;
+  box-shadow: 0 0 6px var(--neon-pink);
+  will-change: transform;
+}
+
+.cursor-ripple {
+  position: fixed;
+  width: 12px;
+  height: 12px;
+  margin: -6px 0 0 -6px;
+  border: 1px solid var(--neon);
+  border-radius: 50%;
+  opacity: 0.9;
+  transform: scale(0.4);
+  animation: rippleOut 0.55s ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes rippleOut {
+  to {
+    transform: scale(4.5);
+    opacity: 0;
+  }
+}
+
+/* ---------- 页面转场（世界线切换） ---------- */
+.page-transition {
+  position: fixed;
+  inset: 0;
+  z-index: 20000;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.page-transition.is-active {
+  visibility: visible;
+  pointer-events: all;
+}
+
+.page-transition__shade {
+  position: absolute;
+  inset: 0;
+  background: #05080c;
+  transform: translateY(-100%);
+}
+
+.page-transition.is-leaving .page-transition__shade {
+  animation: shadeIn 0.45s cubic-bezier(0.77, 0, 0.18, 1) forwards;
+}
+
+.page-transition.is-entering .page-transition__shade {
+  transform: translateY(0);
+  animation: shadeOut 0.5s cubic-bezier(0.77, 0, 0.18, 1) forwards;
+}
+
+.page-transition__scan {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgba(0, 255, 200, 0.08) 0,
+      rgba(0, 255, 200, 0.08) 1px,
+      transparent 1px,
+      transparent 4px
+    ),
+    linear-gradient(180deg, transparent, rgba(0, 255, 200, 0.15), transparent);
+  background-size: 100% 8px, 100% 40%;
+  mix-blend-mode: screen;
+}
+
+.page-transition.is-leaving .page-transition__scan,
+.page-transition.is-entering .page-transition__scan {
+  animation: transitionScan 0.7s linear;
+}
+
+.page-transition__label {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-mono);
+  color: var(--neon);
+  font-size: 0.85rem;
+  letter-spacing: 0.18em;
+  text-shadow: 0 0 12px rgba(0, 255, 200, 0.7);
+  opacity: 0;
+  white-space: nowrap;
+}
+
+.page-transition.is-leaving .page-transition__label {
+  animation: labelFlash 0.55s ease forwards;
+}
+
+@keyframes shadeIn {
+  from { transform: translateY(-100%); }
+  to { transform: translateY(0); }
+}
+
+@keyframes shadeOut {
+  from { transform: translateY(0); }
+  to { transform: translateY(100%); }
+}
+
+@keyframes transitionScan {
+  0% {
+    opacity: 0;
+    background-position: 0 0, 0 -40%;
+  }
+  20% { opacity: 1; }
+  100% {
+    opacity: 0;
+    background-position: 0 40px, 0 140%;
+  }
+}
+
+@keyframes labelFlash {
+  0% { opacity: 0; letter-spacing: 0.4em; }
+  40% { opacity: 1; letter-spacing: 0.18em; }
+  100% { opacity: 0.85; }
+}
+
+/* 页面入场时内容轻微闪现 */
+body.is-worldline-enter main {
+  animation: contentBoot 0.55s ease;
+}
+
+@keyframes contentBoot {
+  from {
+    opacity: 0.4;
+    filter: contrast(1.2) brightness(1.15);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+  }
+}
+
+/* ---------- 减少动效 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .worldline-bar::before,
+  .worldline-scan,
+  .project.hologram::before,
+  .typewriter-caret::after {
+    animation: none !important;
+  }
+
+  .parallax-layer {
+    transform: none !important;
+  }
+
+  #particle-canvas {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .worldline-status {
+    display: none;
+  }
+
+  .worldline-inner {
+    width: min(100% - 1.5rem, var(--max));
+  }
+
+  .worldline-label {
+    font-size: 0.65rem;
+  }
+
+  .worldline-meter {
+    font-size: 0.78rem;
+  }
+}

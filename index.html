@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>个人博客页面</title>
+  <meta name="description" content="个人博客页面 — 简介、技能、作品集、文章与用户系统。" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/effects.css" />
+  <link rel="stylesheet" href="css/auth.css" />
+  <link rel="stylesheet" href="css/social.css" />
+  <script>
+    (function () {
+      var t = localStorage.getItem('shorelight-theme');
+      if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="worldline-bar" data-worldline="1.048596">
+      <div class="worldline-scan" aria-hidden="true"></div>
+      <div class="worldline-inner">
+        <span class="worldline-label">世界线变动率 / Divergence Meter</span>
+        <span class="worldline-meter" data-worldline-meter>
+          <span data-worldline-int>1</span>.<span class="worldline-digits" data-worldline-frac>048596</span>%
+        </span>
+        <span class="worldline-status">READING…</span>
+      </div>
+    </div>
+    <div class="container nav">
+      <a class="logo" href="index.html">个人博客页面</a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="index.html" class="active">首页</a>
+        <a href="#about">关于</a>
+        <a href="#skills">技能</a>
+        <a href="#projects">作品</a>
+        <a href="articles.html">文章</a>
+      </nav>
+      <div class="nav-actions">
+        <div class="auth-links" data-auth-guest>
+          <a href="login.html">登录</a>
+          <a class="primary" href="register.html">注册</a>
+        </div>
+        <div class="user-menu" data-auth-user hidden></div>
+        <button class="theme-btn" type="button" data-theme-toggle aria-label="切换主题">
+          <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14.5A8.5 8.5 0 1 1 9.5 3a6.5 6.5 0 0 0 11.5 11.5z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+        <button class="menu-toggle" type="button" data-menu-toggle aria-label="打开菜单" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="parallax-layer" data-parallax="0.08">
+          <h1 class="hero-brand">个人博客<br /><em>页面</em></h1>
+          <p class="hero-lead" data-typewriter data-type-speed="26">记录前端实践与思考的个人笔记站——少一点喧闹，多一点清楚的光。</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="articles.html">阅读文章</a>
+            <a class="btn btn-ghost" href="#projects">查看作品</a>
+          </div>
+        </div>
+        <div class="hero-visual parallax-layer" data-parallax="0.18" aria-hidden="true">
+          <div class="hero-panel"></div>
+          <div class="hero-meta">
+            <strong>Frontend · Writing</strong>
+            基于 HTML / CSS / JS 构建
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="about" data-about-root>
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <p class="section-label">About</p>
+            <h2 class="section-title">个人简介</h2>
+          </div>
+          <div class="skills-head-right">
+            <p class="section-desc" data-about-tagline-view>登录后开始编辑</p>
+            <p class="skills-status" data-about-status></p>
+          </div>
+        </div>
+        <div data-about-view></div>
+        <div class="skills-actions" data-about-actions></div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="skills" data-skills-root>
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <p class="section-label">Skills</p>
+            <h2 class="section-title">技能栈</h2>
+          </div>
+          <div class="skills-head-right">
+            <p class="section-desc" data-skills-desc>登录后开始编辑</p>
+            <p class="skills-status" data-skills-status></p>
+          </div>
+        </div>
+        <div class="skills-grid" data-skills-grid></div>
+        <div class="skills-actions" data-skills-actions></div>
+      </div>
+    </section>
+
+    <section class="section" id="projects" data-projects-root>
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <p class="section-label">Projects</p>
+            <h2 class="section-title">项目作品集</h2>
+          </div>
+          <div class="skills-head-right">
+            <p class="section-desc">登录后点击「编辑」可自由添加与修改项目。</p>
+            <p class="skills-status" data-projects-status></p>
+          </div>
+        </div>
+        <div class="projects-grid" data-projects-grid></div>
+        <div class="skills-actions" data-projects-actions></div>
+      </div>
+    </section>
+
+    <section class="section section-alt" data-articles-root>
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <p class="section-label">Writing</p>
+            <h2 class="section-title">文章与照片</h2>
+          </div>
+          <div class="skills-head-right">
+            <p class="section-desc">登录后可发布文章或照片日常；搜索页可按用户名找人并进入对方博客。</p>
+            <p class="skills-status" data-articles-status></p>
+            <a class="btn btn-ghost" href="articles.html">全部内容</a>
+          </div>
+        </div>
+        <div class="article-list" data-articles-editor></div>
+        <div class="skills-actions" data-articles-actions></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>© 2026 个人博客页面 · El Psy Kongroo</p>
+      <div class="footer-links">
+        <a href="articles.html">文章</a>
+        <a href="#about">关于</a>
+        <a href="#projects">作品</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/auth.js"></script>
+  <script src="js/user-card.js"></script>
+  <script src="js/about.js"></script>
+  <script src="js/skills.js"></script>
+  <script src="js/projects.js"></script>
+  <script src="js/home-articles.js"></script>
+  <script src="js/effects.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
